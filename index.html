@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <title>ZX JSON CRUD Editor</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1e38 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            margin: 0;
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        h2, h3 {
+            margin-top: 0;
+            color: white;
+        }
+
+        /* 📥 FILE ZONE */
+        .file-zone {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid var(--card-border);
+        }
+
+        /* HTML5 File Input Styling */
+        input[type="file"] {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        input[type="file"]::file-selector-button {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 10px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        input[type="file"]::file-selector-button:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* 📝 FORM GROUP */
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: rgba(15, 23, 42, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        input[type="text"] {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 12px;
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* BUTTONS */
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+        button:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.1);
+        }
+
+        .btn-blue { background: var(--primary); color: #0f172a; }
+        .btn-green { background: var(--success); color: white; }
+        .btn-red { background: var(--danger); color: white; }
+
+        /* 📋 LIST ROWS */
+        #list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .item-row:hover {
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        .item-row strong {
+            color: white;
+            font-size: 16px;
+        }
+
+        .item-row span {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+        .action-btns button {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🛠️ Διαχείριση Αρχείου JSON (CRUD)</h2>
+    
+    <div class="file-zone">
+        <input type="file" id="importFile" accept=".json">
+        <button id="exportBtn" class="btn-green">📥 Εξαγωγή νέου JSON</button>
+    </div>
+
+    <div class="form-group">
+        <input type="hidden" id="editId">
+        <input type="text" id="name" placeholder="Όνομα Project">
+        <input type="text" id="icon" placeholder="URL Εικονιδίου">
+        <input type="text" id="url" placeholder="URL Προορισμού" style="grid-column: span 2;">
+        <input type="text" id="desc" placeholder="Περιγραφή" style="grid-column: span 2;">
+        <button id="saveBtn" class="btn-blue" style="grid-column: span 2;">Προσθήκη Εγγραφής</button>
+    </div>
+
+    <h3>Τρέχουσες Εγγραφές</h3>
+    <div id="list"></div>
+</div>
+
+<script>
+    let dataList = [];
+    
+    // Elements
+    const importFile = document.getElementById('importFile');
+    const exportBtn = document.getElementById('exportBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const listDiv = document.getElementById('list');
+
+    // Import & Validation
+    importFile.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+            try {
+                const parsed = JSON.parse(evt.target.result);
+                if(!Array.isArray(parsed)) throw new Error("Πρέπει να είναι πίνακας []");
+                dataList = parsed;
+                render();
+            } catch(err) { alert("Μη έγκυρο αρχείο JSON!"); }
+        };
+        reader.readAsText(file);
+    });
+
+    function render() {
+        listDiv.innerHTML = '';
+        dataList.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            row.innerHTML = `
+                <div><strong>${item.name}</strong> - ${item.description.substring(0,30)}...</div>
+                <div class="action-btns">
+                    <button class="btn-blue" onclick="editItem(${item.id})">Edit</button>
+                    <button class="btn-red" onclick="deleteItem(${item.id})">Delete</button>
+                </div>
+            `;
+            listDiv.appendChild(row);
+        });
+    }
+
+    // Create / Update
+    saveBtn.addEventListener('click', () => {
+        const id = document.getElementById('editId').value;
+        const name = document.getElementById('name').value;
+        const icon = document.getElementById('icon').value;
+        const url = document.getElementById('url').value;
+        const desc = document.getElementById('desc').value;
+
+        if(!name || !url) return alert("Συμπληρώστε τα βασικά πεδία!");
+
+        if(id) {
+            let item = dataList.find(i => i.id == id);
+            item.name = name; item.LogoIcon = icon; item.URL = url; item.description = desc;
+            saveBtn.textContent = "Προσθήκη Εγγραφής";
+        } else {
+            dataList.push({ id: Date.now(), name, LogoIcon: icon, URL: url, description: desc });
+        }
+        
+        // Clear inputs
+        document.getElementById('editId').value = '';
+        document.getElementById('name').value = ''; document.getElementById('icon').value = '';
+        document.getElementById('url').value = ''; document.getElementById('desc').value = '';
+        render();
+    });
+
+    window.editItem = function(id) {
+        let item = dataList.find(i => i.id === id);
+        document.getElementById('editId').value = item.id;
+        document.getElementById('name').value = item.name;
+        document.getElementById('icon').value = item.LogoIcon;
+        document.getElementById('url').value = item.URL;
+        document.getElementById('desc').value = item.description;
+        saveBtn.textContent = "Αποθήκευση Αλλαγών";
+    }
+
+    window.deleteItem = function(id) {
+        dataList = dataList.filter(i => i.id !== id);
+        render();
+    }
+
+    // Export
+    exportBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(dataList, null, 4)], {type: "application/json"});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'zxjsoncrud.json';
+        a.click();
+    });
+</script>
+</body>
+</html>
