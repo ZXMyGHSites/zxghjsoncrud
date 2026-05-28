@@ -252,12 +252,24 @@
 
     window.editItem = function(id) {
         let item = dataList.find(i => i.id === id);
-        document.getElementById('editId').value = item.id;
-        document.getElementById('name').value = item.name;
-        document.getElementById('icon').value = item.LogoIcon;
-        document.getElementById('url').value = item.URL;
-        document.getElementById('desc').value = item.description;
-        saveBtn.textContent = "Αποθήκευση Αλλαγών";
+        if (item) {
+            // 1. Γέμισμα των πεδίων της φόρμας με τα υπάρχοντα στοιχεία
+            document.getElementById('editId').value = item.id;
+            document.getElementById('name').value = item.name;
+            document.getElementById('icon').value = item.LogoIcon;
+            document.getElementById('url').value = item.URL;
+            document.getElementById('desc').value = item.description;
+            
+            // 2. Αλλαγή του κειμένου στο κουμπί
+            saveBtn.textContent = "Αποθήκευση Αλλαγών";
+    
+            // ✨ 3. ΟΜΑΛΗ ΜΕΤΑΦΟΡΑ ΕΣΤΙΑΣΗΣ (Scroll & Focus)
+            // Μεταφέρει την οθόνη ομαλά στο πάνω μέρος όπου βρίσκεται η φόρμα
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Βάζει αυτόματα τον κέρσορα στο πρώτο πεδίο (Όνομα Project) έτοιμο για γράψιμο
+            document.getElementById('name').focus();
+        }
     }
 
     window.deleteItem = function(id) {
