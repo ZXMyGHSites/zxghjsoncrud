@@ -75,6 +75,23 @@
         }
 
         /* 📝 FORM GROUP */
+        .custom-file-upload {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: background 0.2s;
+            border: 1px solid var(--card-border);
+        }
+
+        .custom-file-upload:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--primary);
+        }
+
         .form-group {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -167,7 +184,8 @@
     <h2>🛠️ Διαχείριση Αρχείου JSON (CRUD)</h2>
     
     <div class="file-zone">
-        <input type="file" id="importFile" accept=".json">
+        <input type="file" id="importFile" accept=".json" style="display: none;">
+        <label for="importFile" class="custom-file-upload">📂 Επιλογή zxjsoncrud.json</label>        
         <button id="exportBtn" class="btn-green">📥 Εξαγωγή νέου JSON</button>
     </div>
 
@@ -262,7 +280,7 @@
             
             // 2. Αλλαγή του κειμένου στο κουμπί
             saveBtn.textContent = "Αποθήκευση Αλλαγών";
-    
+
             // ✨ 3. ΟΜΑΛΗ ΜΕΤΑΦΟΡΑ ΕΣΤΙΑΣΗΣ (Scroll & Focus)
             // Μεταφέρει την οθόνη ομαλά στο πάνω μέρος όπου βρίσκεται η φόρμα
             window.scrollTo({ top: 0, behavior: 'smooth' });
